@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Equipment Catalog{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="shell">
+    <span class="eyebrow">CampusGear / Browse</span>
+    <h1>Equipment Catalog</h1>
+    <p>Browse campus equipment and see what's available to borrow.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <p class="alert alert-{{ category }}" role="status">
+          {{ message }}
+        </p>
+      {% endfor %}
+    {% endwith %}
+
+    {% if items %}
+      <p>{{ available_count }} of {{ items|length }} items available.</p>
+
+      <div
+        class="equipment-table-scroll"
+        role="region"
+        aria-label="Equipment catalog"
+        tabindex="0"
+      >
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Asset ID</th>
+              <th>Condition</th>
+              <th>Availability</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for item in items %}
+              <tr>
+                <td>{{ item.name }}</td>
+                <td>{{ item.category }}</td>
+                <td>{{ item.description }}</td>
+                <td>{{ item.asset_id }}</td>
+                <td>{{ item.condition|replace('_', ' ') }}</td>
+
+                <td>
+                  {% if item.status == 'available' %}
+                    <span class="status-badge status-available">
+                      Available
+                    </span>
+
+                    {% if current_user and current_user.role == 'student' %}
+                      <a
+                        href="{{ url_for('student.reserve_equipment', equipment_id=item.id) }}"
+                        aria-label="Reserve {{ item.name }}"
+                      >
+                        Reserve
+                      </a>
+                    {% endif %}
+
+                  {% elif item.status == 'maintenance' %}
+                    <span class="status-badge status-unavailable">
+                      Unavailable (under repair / maintenance)
+                    </span>
+
+                  {% else %}
+                    <span class="status-badge status-unavailable">
+                      Unavailable ({{ item.status|replace('_', ' ') }})
+                    </span>
+                  {% endif %}
+                </td>
+
+                <td>
+                  <a
+                    href="{{ url_for('site.equipment_details', equipment_id=item.id) }}"
+                    aria-label="Details and history for {{ item.name }}"
+                  >
+                    Details &amp; history
+                  </a>
+
+                  {% if current_user and current_user.role == 'staff' %}
+                    <a
+                      href="{{ url_for('staff.edit_equipment', equipment_id=item.id) }}"
+                      aria-label="Edit {{ item.name }}"
+                    >
+                      Edit
+                    </a>
+                  {% endif %}
+
+                  {% if current_user and current_user.role == 'student' and item.status == 'available' %}
+                    <a
+                      class="button button-primary"
+                      href="{{ url_for('student.new_reservation') }}?equipment_id={{ item.id }}"
+                    >
+                      Reserve
+                    </a>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    {% else %}
+      <div class="empty-state" role="status">
+        <span class="empty-icon" aria-hidden="true">CG</span>
+        <h2>No equipment yet</h2>
+        <p>Staff haven't registered any equipment.</p>
+
+        <a
+          class="button button-secondary"
+          href="{{ url_for('site.home') }}"
+        >
+          Back to home
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

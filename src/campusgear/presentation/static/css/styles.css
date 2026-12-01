@@ -1,0 +1,37 @@
+/* Requirements 17, 20, and 27.
+   Drafted with OpenAI Codex for Jake Crawford and John Pannell. */
+
+.equipment-table-scroll {
+  overflow-x: auto;
+  margin-bottom: 24px;
+}
+
+.equipment-table-scroll td {
+  overflow-wrap: anywhere;
+}
+
+.equipment-table-scroll td:last-child a {
+  display: inline-block;
+  margin: 4px 8px 4px 0;
+}
+
+.equipment-facts {
+  display: grid;
+  grid-template-columns: minmax(95px, 140px) minmax(0, 1fr);
+  gap: 10px 20px;
+  margin: 24px 0;
+}
+
+.equipment-facts dt {
+  font-weight: 700;
+}
+
+.equipment-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.equipment-actions {
+  margin: 24px 0;
+}
